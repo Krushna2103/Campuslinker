@@ -1,0 +1,189 @@
+{% extends "base (1).html" %}
+
+{% block title %}Exam List - Campus Linker{% endblock %}
+
+{% block content %}
+<div class="exam-list-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>Exam Management</h1>
+            <p>View all exams and enter results</p>
+        </div>
+        
+        <div class="page-actions">
+            <a href="{{ url_for('exam') }}" class="btn btn-primary">Create New Exam</a>
+            <a href="{{ url_for('result') }}" class="btn btn-secondary">View Results</a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Dashboard</a>
+        </div>
+        
+        {% if exams %}
+        <div class="exams-table">
+            <h2>All Exams</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Exam ID</th>
+                        <th>Exam Name</th>
+                        <th>Course</th>
+                        <th>Subject</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Duration</th>
+                        <th>Max Marks</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in exams %}
+                    <tr>
+                        <td>{{ exam.exam_id }}</td>
+                        <td>{{ exam.exam_name }}</td>
+                        <td>{{ exam.course_name }}</td>
+                        <td>{{ exam.subject }}</td>
+                        <td>{{ exam.exam_type }}</td>
+                        <td>{{ exam.exam_date }}</td>
+                        <td>{{ exam.exam_time }}</td>
+                        <td>{{ exam.duration }} min</td>
+                        <td>{{ exam.max_marks }}</td>
+                        <td>
+                            <a href="{{ url_for('result_entry', exam_id=exam.exam_id) }}" class="btn btn-sm btn-primary">
+                                Enter Results
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <h3>No Exams Created</h3>
+            <p>No exams have been created yet. <a href="{{ url_for('exam') }}">Create your first exam</a> to get started.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.exam-list-section {
+    padding: 2rem 0;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.page-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.exams-table {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.exams-table h2 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.data-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.btn-primary {
+    background-color: #3498db;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #2980b9;
+}
+
+.btn-secondary {
+    background-color: #95a5a6;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #7f8c8d;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.875rem;
+}
+
+.alert {
+    padding: 2rem;
+    border-radius: 8px;
+    text-align: center;
+    margin: 2rem auto;
+    max-width: 600px;
+}
+
+.alert-info {
+    background-color: #e8f4fd;
+    border: 1px solid #bee5eb;
+    color: #0c5460;
+}
+
+.alert h3 {
+    margin-bottom: 1rem;
+    color: #2c3e50;
+}
+
+.alert a {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.alert a:hover {
+    text-decoration: underline;
+}
+</style>
+{% endblock %}

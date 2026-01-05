@@ -1,0 +1,351 @@
+{% extends "base (1).html" %}
+
+{% block title %}Result Entry - Campus Linker{% endblock %}
+
+{% block content %}
+<div class="result-entry-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>Result Entry</h1>
+            <p>Enter student results for {{ exam.exam_name }}</p>
+        </div>
+        
+        <div class="exam-details">
+            <div class="exam-info-card">
+                <h2>Exam Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Exam Name:</label>
+                        <span>{{ exam.exam_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Course:</label>
+                        <span>{{ exam.course_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Subject:</label>
+                        <span>{{ exam.subject }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Maximum Marks:</label>
+                        <span>{{ exam.max_marks }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-entry-form">
+            <h2>Enter Student Result</h2>
+            <form method="POST" class="entry-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="student_id">Select Student <span class="required">*</span></label>
+                        <select id="student_id" name="student_id" required>
+                            <option value="">Choose a student</option>
+                            {% for student in students %}
+                            <option value="{{ student.student_id }}" 
+                                    {% if student.has_result %}disabled{% endif %}>
+                                {{ student.student_name }}
+                                {% if student.has_result %} (Result Already Entered){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="obtain_marks">Obtained Marks <span class="required">*</span></label>
+                        <input type="number" id="obtain_marks" name="obtain_marks" 
+                               min="0" max="{{ exam.max_marks }}" required 
+                               placeholder="Enter marks out of {{ exam.max_marks }}">
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Result</button>
+                    <a href="{{ url_for('exam_list') }}" class="btn btn-secondary">Back to Exam List</a>
+                    <a href="{{ url_for('result') }}" class="btn btn-secondary">View All Results</a>
+                </div>
+            </form>
+        </div>
+        
+        {% if students %}
+        <div class="students-status">
+            <h2>Students Status</h2>
+            <div class="status-grid">
+                {% for student in students %}
+                <div class="student-card {% if student.has_result %}completed{% else %}pending{% endif %}">
+                    <div class="student-name">{{ student.student_name }}</div>
+                    <div class="student-status">
+                        {% if student.has_result %}
+                            <span class="status-badge completed">✓ Result Entered</span>
+                        {% else %}
+                            <span class="status-badge pending">⏳ Pending</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            <h3>No Students Found</h3>
+            <p>No students are enrolled in the {{ exam.course_name }} course. Please ensure students are admitted to this course first.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.result-entry-section {
+    padding: 2rem 0;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.exam-details {
+    margin-bottom: 2rem;
+}
+
+.exam-info-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.exam-info-card h2 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.info-item label {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.info-item span {
+    color: #555;
+}
+
+.result-entry-form {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.result-entry-form h2 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.entry-form {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.required {
+    color: #e74c3c;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.form-group select option:disabled {
+    color: #999;
+    font-style: italic;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.btn-primary {
+    background-color: #3498db;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #2980b9;
+}
+
+.btn-secondary {
+    background-color: #95a5a6;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #7f8c8d;
+}
+
+.students-status {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.students-status h2 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.student-card {
+    padding: 1rem;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.student-card.completed {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+}
+
+.student-card.pending {
+    background-color: #fff3cd;
+    border-color: #ffeeba;
+}
+
+.student-name {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-badge.completed {
+    background-color: #28a745;
+    color: white;
+}
+
+.status-badge.pending {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.alert {
+    padding: 2rem;
+    border-radius: 8px;
+    text-align: center;
+    margin: 2rem auto;
+    max-width: 600px;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+}
+
+.alert h3 {
+    margin-bottom: 1rem;
+    color: #2c3e50;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .status-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const marksInput = document.getElementById('obtain_marks');
+    const maxMarks = {{ exam.max_marks }};
+    
+    marksInput.addEventListener('input', function() {
+        const value = parseInt(this.value);
+        if (value > maxMarks) {
+            this.value = maxMarks;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,280 @@
+{% extends "base (1).html" %}
+
+{% block title %}Manage Exams - Campus Linker{% endblock %}
+
+{% block content %}
+<div class="admin-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>Exam Management</h1>
+            <p>Create and manage exams</p>
+        </div>
+
+        <!-- Create Exam Form -->
+        <div class="form-section">
+            <h2>Create New Exam</h2>
+            <form method="POST" class="exam-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exam_name">Exam Name *</label>
+                        <input type="text" id="exam_name" name="exam_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject *</label>
+                        <select id="subject" name="subject" required>
+                            <option value="">Select Subject</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Biology">Biology</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="English">English</option>
+                            <option value="History">History</option>
+                            <option value="Economics">Economics</option>
+                            <option value="Business Studies">Business Studies</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exam_type">Exam Type *</label>
+                        <select id="exam_type" name="exam_type" required>
+                            <option value="">Select Type</option>
+                            <option value="Midterm">Midterm</option>
+                            <option value="Final">Final</option>
+                            <option value="Quiz">Quiz</option>
+                            <option value="Assignment">Assignment</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="course_name">Course *</label>
+                        <select id="course_name" name="course_name" required>
+                            <option value="">Select Course</option>
+                            {% for course in courses %}
+                            <option value="{{ course }}">{{ course }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exam_date">Exam Date *</label>
+                        <input type="date" id="exam_date" name="exam_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="exam_time">Exam Time *</label>
+                        <input type="time" id="exam_time" name="exam_time" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="duration">Duration (minutes) *</label>
+                        <input type="number" id="duration" name="duration" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="max_marks">Maximum Marks *</label>
+                        <input type="number" id="max_marks" name="max_marks" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="instructions">Instructions</label>
+                    <textarea id="instructions" name="instructions" rows="3"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create Exam</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Exams List -->
+        <div class="table-section">
+            <h2>Existing Exams</h2>
+            {% if exams %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Exam Name</th>
+                            <th>Subject</th>
+                            <th>Course</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Max Marks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in exams %}
+                        <tr>
+                            <td>{{ exam.exam_name }}</td>
+                            <td>{{ exam.subject }}</td>
+                            <td>{{ exam.course_name }}</td>
+                            <td>{{ exam.exam_type }}</td>
+                            <td>{{ exam.exam_date }}</td>
+                            <td>{{ exam.max_marks }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="no-data">No exams found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-section {
+    padding: 20px 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+.page-header {
+    margin-bottom: 30px;
+    border-bottom: 1px solid #eaeaea;
+    padding-bottom: 15px;
+}
+
+.page-header h1 {
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.page-header p {
+    color: #7f8c8d;
+    margin: 0;
+}
+
+.form-section, .table-section {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.form-section h2, .table-section h2 {
+    color: #2c3e50;
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -10px;
+}
+
+.form-group {
+    flex: 1 0 300px;
+    margin: 0 10px 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #34495e;
+}
+
+.form-group input, 
+.form-group select, 
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus, 
+.form-group select:focus, 
+.form-group textarea:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.form-actions {
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-primary {
+    background-color: #3498db;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #2980b9;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th, .data-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.data-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.data-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.no-data {
+    text-align: center;
+    color: #7f8c8d;
+    font-style: italic;
+    padding: 20px;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+    }
+    
+    .form-group {
+        flex: 1 0 100%;
+    }
+    
+    .data-table {
+        font-size: 14px;
+    }
+}
+</style>
+{% endblock %}

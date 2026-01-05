@@ -7,7 +7,7 @@
     <div class="container">
         <div class="page-header">
             <h1>Fee Management</h1>
-            <p>Manage student fee payments</p>
+            <p>Complete your admission by paying fees</p>
         </div>
         
         <form method="POST" class="fees-form">
@@ -15,35 +15,50 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="admission_id">Admission ID <span class="required">*</span></label>
-                        <input type="number" id="admission_id" name="admission_id" required>
+                        {% if admission_details %}
+                            <input type="number" id="admission_id" name="admission_id" value="{{ admission_details.admission_id }}" readonly required>
+                        {% else %}
+                            <input type="number" id="admission_id" name="admission_id" required>
+                            <small class="form-text">Please complete admission first</small>
+                        {% endif %}
                     </div>
                     <div class="form-group">
                         <label for="student_name">Student Name <span class="required">*</span></label>
-                        <input type="text" id="student_name" name="student_name" required>
+                        {% if admission_details %}
+                            <input type="text" id="student_name" name="student_name" value="{{ admission_details.student_name }}" readonly required>
+                        {% else %}
+                            <input type="text" id="student_name" name="student_name" required>
+                        {% endif %}
                     </div>
                 </div>
                 
                 <div class="form-row">
                     <div class="form-group">
                         <label for="course_name">Course Name <span class="required">*</span></label>
-                        <input type="text" id="course_name" name="course_name" required>
+                        {% if admission_details %}
+                            <input type="text" id="course_name" name="course_name" value="{{ admission_details.course_name }}" readonly required>
+                        {% else %}
+                            <input type="text" id="course_name" name="course_name" required>
+                        {% endif %}
                     </div>
                     <div class="form-group">
                         <label for="amount">Amount <span class="required">*</span></label>
-                        <input type="number" id="amount" name="amount" step="0.01" min="0" required>
+                        <input type="number" id="amount" name="amount" step="0.01" min="0" required readonly>
+                        <small id="amount_hint" class="form-text"></small>
                     </div>
                 </div>
                 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="exam_category">Exam Category</label>
-                        <select id="exam_category" name="exam_category">
+                        <label for="fee_category">Fee Category <span class="required">*</span></label>
+                        <select id="fee_category" name="fee_category" required>
                             <option value="">Select Category</option>
-                            <option value="Semester 1">Semester 1</option>
-                            <option value="Semester 2">Semester 2</option>
-                            <option value="Semester 3">Semester 3</option>
-                            <option value="Semester 4">Semester 4</option>
-                            <option value="Final Exam">Final Exam</option>
+                            <option value="Admission Fee">Admission Fee</option>
+                            <option value="Tuition Fee">Tuition Fee</option>
+                            <option value="Exam Fee">Exam Fee</option>
+                            <option value="Library Fee">Library Fee</option>
+                            <option value="Hostel Fee">Hostel Fee</option>
+                            <option value="Other Fee">Other Fee</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -60,8 +75,10 @@
             </div>
             
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Submit</button>
-                <button type="button" class="btn btn-secondary" onclick="printReceipt()">Print Receipt</button>
+                <button type="submit" class="btn btn-primary">Pay Fees & Complete Admission</button>
+                {% if not admission_details %}
+                <a href="{{ url_for('admission') }}" class="btn btn-secondary">Complete Admission First</a>
+                {% endif %}
                 <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Dashboard</a>
             </div>
         </form>
@@ -70,8 +87,48 @@
 
 <script>
 function printReceipt() {
-    // Generate and print receipt
     window.print();
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const courseInput = document.getElementById('course_name');
+    const categorySelect = document.getElementById('fee_category');
+    const amountInput = document.getElementById('amount');
+    const amountHint = document.getElementById('amount_hint');
+
+    async function fetchAmount() {
+        const course = courseInput ? courseInput.value : '';
+        const category = categorySelect ? categorySelect.value : '';
+        if (!course || !category) {
+            amountInput.value = '';
+            amountHint.textContent = '';
+            return;
+        }
+        try {
+            const url = `${window.location.origin}/api/fee_amount?course_name=${encodeURIComponent(course)}&fee_category=${encodeURIComponent(category)}`;
+            const res = await fetch(url, { credentials: 'same-origin' });
+            const data = await res.json();
+            if (data && data.found) {
+                amountInput.value = Number(data.amount).toFixed(2);
+                amountHint.textContent = '';
+            } else {
+                amountInput.value = '';
+                amountHint.textContent = 'No predefined amount found for selection';
+            }
+        } catch (e) {
+            amountHint.textContent = 'Unable to fetch amount';
+        }
+    }
+
+    if (courseInput) {
+        courseInput.addEventListener('change', fetchAmount);
+    }
+    if (categorySelect) {
+        categorySelect.addEventListener('change', fetchAmount);
+    }
+
+    // Initial fetch if values are prefilled
+    fetchAmount();
+});
 </script>
 {% endblock %}
